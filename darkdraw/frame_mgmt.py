@@ -139,9 +139,9 @@ DrawingSheet.addCommand(None, 'delete-orphan-frame-elements', 'sheet.delete_orph
 Drawing.addCommand(None, 'delete-orphan-frame-elements', 'sheet.source.delete_orphan_frame_elements()', 'delete elements whose frame field references no existing frame')
 ##############################################################################
 
-### COMBINE DUPLICATES #######################################################
+### COMBINE DUPLICATE-TEXT ###################################################
 @DrawingSheet.api
-def combine_duplicates(self):
+def combine_duplicate_text(self):
     'Merge elements sharing x,y,text,color,tags,group: union their frame ids onto one, delete the rest.'
     groups = {}
     for r in self.rows:
@@ -175,8 +175,63 @@ def combine_duplicates(self):
     self.deleteBy(lambda r, oids=oids: id(r) in oids)
     vd.status(f'combined {merged} group(s), removed {len(to_delete)} duplicate(s)')
 
-DrawingSheet.addCommand(None, 'combine-duplicates', 'sheet.combine_duplicates()', 'merge elements with same x,y,text,color,tags,group: union frame ids, delete extras')
-Drawing.addCommand(None, 'combine-duplicates', 'sheet.source.combine_duplicates()', 'merge elements with same x,y,text,color,tags,group: union frame ids, delete extras')
+DrawingSheet.addCommand(None, 'combine-duplicate-text', 'sheet.combine_duplicate_text()', 'merge elements with same x,y,text,color,tags,group: union frame ids, delete extras')
+Drawing.addCommand(None, 'combine-duplicate-text', 'sheet.source.combine_duplicate_text()', 'merge elements with same x,y,text,color,tags,group: union frame ids, delete extras')
+##############################################################################
+
+### COMBINE DUPLICATE-FRAMES #################################################
+@DrawingSheet.api
+def combine_duplicate_frames(self):
+    'Replace later duplicate frames with another instance of the first matching frame. Frames are identical when their element sets share the same x,y,text,color,tags,group.'
+    frames = [r for r in self.rows if r.type == 'frame']
+    if len(frames) < 2:
+        vd.status('not enough frames')
+        return
+
+    def elem_key(r):
+        return (r.x, r.y, r.text, r.color, frozenset((r.tags or '').split()), r.group)
+
+    def frame_sig(fid):
+        return frozenset(elem_key(r) for r in self.rows
+                         if not r.type and fid in (r.frame or '').split())
+
+    sigs = {}
+    merges = []
+    for f in frames:
+        s = frame_sig(f.id)
+        if not s: continue
+        if s in sigs:
+            merges.append((sigs[s], f))
+        else:
+            sigs[s] = f
+
+    if not merges:
+        vd.status('no duplicate frames')
+        return
+
+    to_delete = []
+    for first, dup in merges:
+        old_id = dup.id
+        for r in self.rows:
+            if r.type: continue
+            ids = (r.frame or '').split()
+            if old_id not in ids: continue
+            if ids == [old_id]:
+                to_delete.append(r)
+            else:
+                vd.addUndo(setattr, r, 'frame', r.frame)
+                r.frame = ' '.join(x for x in ids if x != old_id)
+        vd.addUndo(setattr, dup, 'id', old_id)
+        dup.id = first.id
+
+    if to_delete:
+        oids = set(map(id, to_delete))
+        self.deleteBy(lambda r, oids=oids: id(r) in oids)
+    vd.clearCaches()
+    vd.status(f'replaced {len(merges)} duplicate frame(s)')
+
+DrawingSheet.addCommand(None, 'combine-duplicate-frames', 'sheet.combine_duplicate_frames()', 'replace later duplicate frames with another instance of the first matching frame')
+Drawing.addCommand(None, 'combine-duplicate-frames', 'sheet.source.combine_duplicate_frames()', 'replace later duplicate frames with another instance of the first matching frame')
 ##############################################################################
 
 ### SELF-CONTAIN FRAMES ######################################################
