@@ -26,6 +26,49 @@ for _i, _c in enumerate(DrawingSheet.columns):
         break
 
 
+### NEW-FRAME ################################################################
+@DrawingSheet.api
+def new_between_frame(self, fidx1, fidx2):
+    f1 = f2 = None
+    if not self.frames:
+        base = '0'
+    else:
+        if 0 <= fidx1 < len(self.frames):
+            f1 = self.frames[fidx1]
+        if 0 <= fidx2 < len(self.frames):
+            f2 = self.frames[fidx2]
+        if f1 and f2:
+            base = str(f1.id)+'-'+str(f2.id)
+        elif f1:
+            try: base = str(int(f1.id)+1)
+            except ValueError: base = f'{f1.id}-post'
+        elif f2:
+            try: base = str(int(f2.id)-1)
+            except ValueError: base = f'{f2.id}-pre'
+
+    existing = {r.id for r in self.rows if r.type == 'frame'}
+    name = base
+    i = 2
+    while name in existing:
+        name = f'{base}-{i}'
+        i += 1
+
+    newf = self.newRow()
+    newf.type = 'frame'
+    newf.id = name
+    newf.duration_ms = 100
+    if f1:
+        for i, r in enumerate(self.rows):
+            if r is f1:
+                vd.clearCaches()
+                self.addRow(newf, index=i+1)
+                break
+        return newf
+    else:
+        vd.clearCaches()
+        return self.addRow(newf, index=0)
+##############################################################################
+
 ### DUPLICATE-FRAME ##########################################################
 @Drawing.api
 def duplicate_frame(sheet, before=False):
@@ -103,7 +146,7 @@ def combine_duplicates(self):
     groups = {}
     for r in self.rows:
         if r.type: continue
-        key = (r.x, r.y, r.text, r.color, frozenset(r.tags or []), r.group)
+        key = (r.x, r.y, r.text, r.color, frozenset((r.tags or '').split()), r.group)
         groups.setdefault(key, []).append(r)
 
     to_delete = []
