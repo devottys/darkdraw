@@ -120,28 +120,28 @@ Drawing.addCommand('gz[', 'duplicate-frame-before', 'sheet.duplicate_frame(befor
 Drawing.addCommand('gz]', 'duplicate-frame-after', 'sheet.duplicate_frame(before=False); sheet.cursorFrameIndex += 1', 'insert new frame after current with copy of current frame objects')
 ##############################################################################
 
-### DELETE ORPHAN-FRAME ELEMENTS ##############################################
+### PRUNE UNUSED ##############################################
 @DrawingSheet.api
-def delete_orphan_frame_elements(self):
+def prune_unused(self):
     'Delete elements whose .frame references no existing frame id.'
     valid = {r.id for r in self.rows if r.type == 'frame'}
     orphans = [r for r in self.rows
                if not r.type and r.frame
                and not (set(r.frame.split()) & valid)]
     if not orphans:
-        vd.status('no orphan-frame elements')
+        vd.status('no orphans')
         return
     oids = set(map(id, orphans))
     self.deleteBy(lambda r, oids=oids: id(r) in oids)
-    vd.status(f'deleted {len(orphans)} orphan-frame element(s)')
+    vd.status(f'deleted {len(orphans)} orphan(s)')
 
-DrawingSheet.addCommand(None, 'delete-orphan-frame-elements', 'sheet.delete_orphan_frame_elements()', 'delete elements whose frame field references no existing frame')
-Drawing.addCommand(None, 'delete-orphan-frame-elements', 'sheet.source.delete_orphan_frame_elements()', 'delete elements whose frame field references no existing frame')
+DrawingSheet.addCommand(None, 'prune-unused', 'sheet.prune_unused()', 'delete elements whose frame field references no existing frame')
+Drawing.addCommand(None, 'prune-unused', 'sheet.source.prune_unused()', 'delete elements whose frame field references no existing frame')
 ##############################################################################
 
-### COMBINE DUPLICATE-TEXT ###################################################
+### DEDUPLICATE TEXT ###################################################
 @DrawingSheet.api
-def combine_duplicate_text(self):
+def deduplicate_text(self):
     'Merge elements sharing x,y,text,color,tags,group: union their frame ids onto one, delete the rest.'
     groups = {}
     for r in self.rows:
@@ -175,13 +175,13 @@ def combine_duplicate_text(self):
     self.deleteBy(lambda r, oids=oids: id(r) in oids)
     vd.status(f'combined {merged} group(s), removed {len(to_delete)} duplicate(s)')
 
-DrawingSheet.addCommand(None, 'combine-duplicate-text', 'sheet.combine_duplicate_text()', 'merge elements with same x,y,text,color,tags,group: union frame ids, delete extras')
-Drawing.addCommand(None, 'combine-duplicate-text', 'sheet.source.combine_duplicate_text()', 'merge elements with same x,y,text,color,tags,group: union frame ids, delete extras')
+DrawingSheet.addCommand(None, 'deduplicate-text', 'sheet.deduplicate_text()', 'merge elements with same x,y,text,color,tags,group: union frame ids, delete extras')
+Drawing.addCommand(None, 'deduplicate-text', 'sheet.source.deduplicate_text()', 'merge elements with same x,y,text,color,tags,group: union frame ids, delete extras')
 ##############################################################################
 
-### COMBINE DUPLICATE-FRAMES #################################################
+### deDUPLICATE-FRAMES #################################################
 @DrawingSheet.api
-def combine_duplicate_frames(self):
+def deduplicate_frames(self):
     'Replace later duplicate frames with another instance of the first matching frame. Frames are identical when their element sets share the same x,y,text,color,tags,group.'
     frames = [r for r in self.rows if r.type == 'frame']
     if len(frames) < 2:
@@ -230,8 +230,8 @@ def combine_duplicate_frames(self):
     vd.clearCaches()
     vd.status(f'replaced {len(merges)} duplicate frame(s)')
 
-DrawingSheet.addCommand(None, 'combine-duplicate-frames', 'sheet.combine_duplicate_frames()', 'replace later duplicate frames with another instance of the first matching frame')
-Drawing.addCommand(None, 'combine-duplicate-frames', 'sheet.source.combine_duplicate_frames()', 'replace later duplicate frames with another instance of the first matching frame')
+DrawingSheet.addCommand(None, 'deduplicate-frames', 'sheet.deduplicate_frames()', 'replace later duplicate frames with another instance of the first matching frame')
+Drawing.addCommand(None, 'deduplicate-frames', 'sheet.source.deduplicate_frames()', 'replace later duplicate frames with another instance of the first matching frame')
 ##############################################################################
 
 ### SELF-CONTAIN FRAMES ######################################################
