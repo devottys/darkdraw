@@ -909,8 +909,8 @@ DrawingSheet.addCommand('gEnter', 'dive-selected', 'ret=sum(((r.rows or []) for 
 
 Drawing.addCommand('gc', 'set-default-color-input', 'vd.default_color=input("set default color: ", value=vd.default_color)')
 Drawing.addCommand('c', 'set-default-color', 'vd.default_color=list(itercursor())[-1].color')
-Drawing.addCommand('zc', 'set-color-input', 'set_color(input("color: ", value=vd.default_color), cursorRows)')
-Drawing.addCommand('gzc', 'set-color-input-selected', 'set_color(input("color: ", value=vd.default_color), sheet.selectedRows)')
+Drawing.addCommand('zc', 'set-color-input', 'set_color(input("color: ", value=cursorRow.color if cursorRow is not None else ''), cursorRows)')
+Drawing.addCommand('gzc', 'set-color-input-selected', 'set_color(input("color: ", value=cursorRow.color if cursorRow is not None else ''), sheet.selectedRows)')
 
 Drawing.addCommand('<', 'cycle-cursor-prev', 'cycle_color(cursorRows, -1)')
 Drawing.addCommand('>', 'cycle-cursor-next', 'cycle_color(cursorRows, 1)')
