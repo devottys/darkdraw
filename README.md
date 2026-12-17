@@ -10,6 +10,8 @@ Art and animation for the terminal, in the terminal.
 - manipulate the data behind the drawing with [VisiData](https://visidata.org)
 - define your own character and colour palettes (they're just regular drawings)
 
+DarkDraw is made by [Saul Pwanson](https://saul.pw).
+
 [A brief history of the project](https://twitter.com/saulfp/status/1377747742290665475).
 
 All art and animations in this README were created by [dwimmer](https://www.instagram.com/dwimmer.tm/) using DarkDraw.
