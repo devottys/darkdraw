@@ -140,6 +140,7 @@ class DrawingSheet(JsonSheet):
                 if tag not in existing:
                     existing.append(tag)
             r.tags = ' '.join(existing)
+        self.setModified()
 
     @property
     def groups(self):
@@ -233,6 +234,7 @@ class DrawingSheet(JsonSheet):
         for r in rows:
             self.rows.pop(self.rows.index(r))
             self.rows.insert(index, r)
+        self.setModified()
 
     def sort(self):
         vd.fail('sort disabled on drawing sheet')
@@ -488,6 +490,7 @@ class Drawing(TextCanvas):
         oldtext = row.text
         row.text = text
         vd.addUndo(setattr, row, 'text', oldtext)
+        self.source.setModified()
 
 
     def get_text(self, x=None, y=None):
@@ -663,7 +666,9 @@ class Drawing(TextCanvas):
                 newx += dispwidth(oldr.text)
 
         vd.status(f'filled {nfilled} cells')
-        if nfilled == 0:
+        if nfilled:
+            self.source.setModified()
+        else:
             vd.warning(f'paste mode {self.paste_mode} had nothing to fill')
 
     def paste_chars(self, srcrows, box, n=None):
@@ -710,7 +715,9 @@ class Drawing(TextCanvas):
                         existing.color = oldr.color
                         vd.addUndo(setattr, existing, 'color', oldcolor)
 
-        if npasted == 0:
+        if npasted:
+            self.source.setModified()
+        else:
             vd.warning(f'paste mode {self.paste_mode} had nothing to paste')
 
     def paste_special(self):
@@ -737,6 +744,13 @@ class Drawing(TextCanvas):
         rows = self.someSelectedRows
         for r in rows:
             r.x = rows[0].x
+        self.source.setModified()
+
+    def insert_line(self, attrname, at):
+        for r in self.source.someSelectedRows:
+            v = getattr(r, attrname)
+            setattr(r, attrname, v + (v >= at))
+        self.source.setModified()
 
 
 @VisiData.api
@@ -772,6 +786,7 @@ def cycle_color(sheet, rows, n=1):
                 pass
            clist.append(c)
        r.color = ''.join(clist)
+    sheet.source.setModified()
 
 
 @Drawing.api
@@ -780,6 +795,7 @@ def set_color(self, color, rows):
         oldcolor = copy(r.color)
         r.color = color
         vd.addUndo(setattr, r, 'color', oldcolor)
+    self.source.setModified()
 
 @Drawing.api
 def generate_sauce(sheet):
@@ -933,8 +949,8 @@ Drawing.addCommand('zCtrl+Y', 'pyobj-cursor', 'vd.push(PyobjSheet("cursor_top", 
 Drawing.addCommand('Ctrl+Y', 'pyobj-cursor', 'vd.push(PyobjSheet("cursor", source=cursorRows))')
 
 Drawing.addCommand('Ctrl+S', 'save-sheet', 'vd.saveSheets(inputPath("save to: ", value=source.getDefaultSaveName()), sheet.source)', 'save current drawing')
-Drawing.addCommand('i', 'insert-row', 'for r in source.someSelectedRows: r.y += (r.y >= cursorBox.y1)', '')
-Drawing.addCommand('zi', 'insert-col', 'for r in source.someSelectedRows: r.x += (r.x >= cursorBox.x1)', '')
+Drawing.addCommand('i', 'insert-row', 'insert_line("y", cursorBox.y1)', '')
+Drawing.addCommand('zi', 'insert-col', 'insert_line("x", cursorBox.x1)', '')
 
 Drawing.addCommand('zm', 'place-mark', 'sheet.mark=(cursorBox.x1, cursorBox.y1)')
 Drawing.addCommand('m', 'swap-mark', '(cursorBox.x1, cursorBox.y1), sheet.mark=sheet.mark, (cursorBox.x1, cursorBox.y1)')

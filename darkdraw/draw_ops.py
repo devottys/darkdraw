@@ -110,6 +110,7 @@ def split_rows(sheet, rows):
             newrows.append(newr)
 
         sheet.source.rows[i:i+1] = newrows
+    sheet.source.setModified()
 
 
 @Drawing.api

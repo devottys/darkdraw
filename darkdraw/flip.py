@@ -29,6 +29,7 @@ def flip_horiz(sheet, box, rows):
     for r in rows:
         vd.addUndo(setattr, r, 'x', r.x)
         r.x = box.x2+box.x1-r.x-2
+    sheet.source.setModified()
 
 
 @Drawing.api
@@ -36,6 +37,7 @@ def flip_vert(sheet, box, rows):
     for r in rows:
         vd.addUndo(setattr, r, 'y', r.y)
         r.y = box.y2+box.y1-r.y-2
+    sheet.source.setModified()
 
 
 @Drawing.api
@@ -44,6 +46,7 @@ def mirror_horiz(sheet, rows):
         if r.text and r.text in _HORIZ_MIRROR_MAP:
             vd.addUndo(setattr, r, 'text', r.text)
             r.text = _HORIZ_MIRROR_MAP[r.text]
+            sheet.source.setModified()
 
 
 @Drawing.api
@@ -52,6 +55,7 @@ def mirror_vert(sheet, rows):
         if r.text and r.text in _VERT_MIRROR_MAP:
             vd.addUndo(setattr, r, 'text', r.text)
             r.text = _VERT_MIRROR_MAP[r.text]
+            sheet.source.setModified()
 
 
 Drawing.addCommand('', 'flip-cursor-horiz', 'flip_horiz(cursorBox, cursorRows)', 'Flip elements under cursor horizontally')
