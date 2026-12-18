@@ -38,9 +38,13 @@ durdraw_color16_bg_map = {
     8: 0, # also black
 }
 
+# dur256: DurDraw orders colors 0-15 DOS-style (1=blue, 4=red)
+dur256_low_map = {1: 4, 3: 6, 4: 1, 6: 3, 9: 12, 11: 14, 12: 9, 14: 11}
+
 @VisiData.api
 def open_dur(vd, p):
     dur = json.loads(gzip.open(str(p)).read())
+    colormap_by_line = dur['DurMovie'].get('formatVersion', 0) >= 8
 
     rows = []
 
@@ -62,11 +66,13 @@ def open_dur(vd, p):
 
         for y, line in enumerate(lines):
             for x, ch in enumerate(line):
-                fg, bg = colors[x][y]
+                fg, bg = colors[y][x] if colormap_by_line else colors[x][y]
                 if dur['DurMovie']['colorFormat'] == '16':
                     fg = durdraw_color16_fg_map[fg]
                     bg = durdraw_color16_bg_map[bg]
-                # else use the standand 256 color mapping numbers as they are
+                else:
+                    fg = dur256_low_map.get(fg, fg)
+                    bg = dur256_low_map.get(bg, bg)
 
                 if ch == ' ' and bg == 0:
                     continue

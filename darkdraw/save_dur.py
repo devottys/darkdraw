@@ -27,7 +27,7 @@ _XTERM_TO_DUR16_BG = {
 
 # 256 mode: first 16 entries reordered, indices 17-255 pass through unchanged.
 _XTERM_TO_DUR256 = {
-    0: 16, 1: 4, 2: 2, 3: 6, 4: 1, 5: 5, 6: 3, 7: 7,
+    0: 0, 1: 4, 2: 2, 3: 6, 4: 1, 5: 5, 6: 3, 7: 7,
     8: 8, 9: 12, 10: 10, 11: 14, 12: 9, 13: 13, 14: 11, 15: 15,
 }
 
