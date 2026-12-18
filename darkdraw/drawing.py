@@ -77,6 +77,12 @@ def _parse_tags(tags):
         return tags
     return (tags or '').split()
 
+class FrameColumn(ItemColumn):
+    'A cleared frame is stored unset: both mean the base frame.'
+    def putValue(self, row, val):
+        super().putValue(row, val or None)
+
+
 class DrawingSheet(JsonSheet):
     rowtype='elements'  # rowdef: { .type, .x, .y, .text, .color, .group, .tags='', .frame, .id, .rows=[] }
     columns=[
@@ -91,7 +97,7 @@ class DrawingSheet(JsonSheet):
         # for all objects
         ItemColumn('tags', type=str),  # space-separated tag names
         ItemColumn('group'), # "
-        ItemColumn('frame', type=str), # "
+        FrameColumn('frame', type=str), # "
 
         ItemColumn('rows'), # for groups
         ItemColumn('duration_ms', type=int), # for frames
