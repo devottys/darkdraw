@@ -276,6 +276,7 @@ Frame cleanup commands (by longname): `deduplicate-text` merges identical elemen
 - `autosave_interval_s`: number of seconds between autosaves (default 0 is disabled)
 - `autosave_path`: folder for autosave files
 - `disp_guide_xy`: string of x y to draw guides onscreen (default `80 25`)
+- `color_canvas`: canvas color (default `white on black`); set it without a background (e.g. `white`) to let a transparent terminal background show through
 
 ## Notes for VisiData users
 

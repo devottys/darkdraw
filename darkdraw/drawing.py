@@ -23,6 +23,7 @@ vd.option('disp_guide_xy', '', 'x y position of onscreen guides')
 vd.option('autosave_interval_s', 0, 'seconds between autosave')
 vd.option('autosave_path', 'autosave', 'path to put autosave files')
 vd.option('ddw_add_baseframe', False, 'add text to baseframe instead of current frame')
+vd.theme_option('color_canvas', 'white on black', 'canvas color; with no bg (e.g. "white") the terminal background shows through')
 
 #vd.charPalWidth = charPalWidth = 16
 #vd.charPalHeight = charPalHeight = 16
@@ -341,6 +342,8 @@ class Drawing(TextCanvas):
 #        vd.getHelpPane('darkdraw', module='darkdraw').draw(scr, y=-1, x=-1)
 
         thisframe = self.handle_autoplay(self.currentFrame)
+        if scr:
+            scr.bkgd(' ', colors.color_canvas.attr)
 
         self._displayedRows = defaultdict(list)  # (x, y) -> list of rows; actual screen layout (topmost last in list)
         self._tags = defaultdict(list)  # "tag" -> list of rows with that tag
