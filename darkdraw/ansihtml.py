@@ -1,9 +1,9 @@
 from unittest import mock
 from importlib.resources import files
-from visidata import AttrDict, VisiData, colors, vd, dispwidth
+from visidata import AttrDict, VisiData, colors, vd
 import curses
 
-from .drawing import Drawing, DrawingSheet
+from .drawing import Drawing, DrawingSheet, dispwidth
 
 vd.option('darkdraw_html_tmpl', str(files(__name__).joinpath('ansi.html')), 'filename of HTML template to use for ansihtml saver')
 

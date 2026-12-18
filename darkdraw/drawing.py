@@ -8,7 +8,13 @@ import time
 import unicodedata
 from copy import copy, deepcopy
 from visidata import *
-from visidata import dispwidth, CharBox, boundingBox, asyncthread
+from visidata import CharBox, boundingBox, asyncthread
+from visidata import dispwidth as vd_dispwidth
+
+
+def dispwidth(s):
+    'Display width of canvas text, which is literal: VisiData [:color] markup is not interpreted.'
+    return vd_dispwidth(s, literal=True)
 
 
 vd.allPrefixes += list('01')
@@ -384,7 +390,7 @@ class Drawing(TextCanvas):
             a = colors[c]
 
             if (0 <= sy < self.windowHeight-2 and 0 <= sx < self.windowWidth):  # inside screen
-                w = clipdraw(scr, sy, sx, r.text, a)
+                w = clipdraw(scr, sy, sx, r.text, a, literal=True)
 
             for i in range(0, dispwidth(r.text)):
                 cellrows = self._displayedRows[(x+i, y)]
@@ -410,7 +416,7 @@ class Drawing(TextCanvas):
             for i, r in enumerate(vd.current_charset[:10]):
                 x = self.windowWidth-20
                 x += clipdraw(scr, i+1, x, '  %d: ' % (i+1), defattr)
-                x += clipdraw(scr, i+1, x, r.text + '  ', colors[r.color])
+                x += clipdraw(scr, i+1, x, r.text + '  ', colors[r.color], literal=True)
 
 
         # draw lstatus2 (paste status with default color)
@@ -429,7 +435,7 @@ class Drawing(TextCanvas):
 
         for i, r in enumerate(vd.current_charset[:10]):
             x += clipdraw(scr, y, x, str(i+1)[-1], defattr)
-            x += clipdraw(scr, y, x, r.text, colors[vd.default_color])
+            x += clipdraw(scr, y, x, r.text, colors[vd.default_color], literal=True)
             x += 1
 
         # draw rstatus2 (cursor status)

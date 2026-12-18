@@ -2,10 +2,10 @@ import itertools
 import math
 from copy import copy
 
-from visidata import vd, CharBox, dispwidth
+from visidata import vd, CharBox
 from visidata.bezier import bezier
 
-from darkdraw import Drawing
+from darkdraw.drawing import Drawing, dispwidth
 
 
 # Drawing primitives: lines, curves, stamps, split/join text

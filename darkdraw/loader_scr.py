@@ -1,7 +1,7 @@
 from itertools import zip_longest
 
-from visidata import VisiData, AttrDict, dispwidth
-from .drawing import Drawing, DrawingSheet
+from visidata import VisiData, AttrDict
+from .drawing import Drawing, DrawingSheet, dispwidth
 
 @VisiData.api
 def open_scr(vd, p):

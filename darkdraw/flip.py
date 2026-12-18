@@ -1,6 +1,6 @@
-from visidata import vd, dispwidth
+from visidata import vd
 
-from darkdraw import Drawing
+from darkdraw.drawing import Drawing, dispwidth
 
 # semigraphical characters with 4 reflections
 _UPPER_XY = '╭🭽🮠🮭🬀🬄🬔🬖🬥🬚🬆🬒🬕🬝▘▛🭈🭆🭂🭉🭃🭋🭅🭊🭁🭇🭄◢🮞🮟◣🭏🬼🭌🬿🭐🭀🭎🬾🭍🭑🬽▜▝🬬🬨🬡🬊🬩🬙🬢🬧🬉🬁🮬🮡🭾╮'
