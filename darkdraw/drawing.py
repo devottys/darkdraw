@@ -331,6 +331,7 @@ class Drawing(TextCanvas):
         thisframe = self.handle_autoplay(self.currentFrame)
 
         self._displayedRows = defaultdict(list)  # (x, y) -> list of rows; actual screen layout (topmost last in list)
+        self._cursor_color = ''
         self._tags = defaultdict(list)  # "tag" -> list of rows with that tag
 
         selectedGroups = set()  # any group with a selected element
@@ -386,7 +387,11 @@ class Drawing(TextCanvas):
             if (0 <= sy < self.windowHeight-2 and 0 <= sx < self.windowWidth):  # inside screen
                 w = clipdraw(scr, sy, sx, r.text, a)
 
-            for i in range(0, dispwidth(r.text)):
+            width = dispwidth(r.text)
+            if y == self.cursorBox.y1 and x <= self.cursorBox.x1 < x + width:
+                self._cursor_color = r.color or ''
+
+            for i in range(width):
                 cellrows = self._displayedRows[(x+i, y)]
                 if toprow not in cellrows:
                     cellrows.append(toprow)
@@ -507,6 +512,9 @@ class Drawing(TextCanvas):
         r = self._displayedRows.get((x,y), None)
         if not r: return ''
         return r[-1]['text'][x-r[-1].x]
+
+    def get_color(self):
+        return self._cursor_color
 
     def remove_at(self, box):
         rows = list(self.iterbox(box))
@@ -840,6 +848,7 @@ def box_cursor(sheet):
 
 Drawing.init('cursorBox', lambda: CharBox(None, 0,0,1,1))
 Drawing.init('_displayedRows', dict)  # (x,y) -> list of rows
+Drawing.init('_cursor_color', str)
 Drawing.init('pendir', lambda: 'r')
 Drawing.init('disabled_tags', set)  # set of groupnames which should not be drawn or interacted with
 
@@ -931,10 +940,11 @@ Drawing.addCommand('Ctrl+G', 'show-char', 'status(f"{sheet.cursorBox} <{cursorDe
 DrawingSheet.addCommand('Enter', 'dive-group', 'cursorRow.rows or fail("no elements in group"); vd.push(DrawingSheet(source=sheet, rows=cursorRow.rows))')
 DrawingSheet.addCommand('gEnter', 'dive-selected', 'ret=sum(((r.rows or []) for r in selectedRows), []) or fail("no groups"); vd.push(DrawingSheet(source=sheet, rows=ret))')
 
+Drawing.addCommand('zc', 'set-color-input', 'set_color(input("color: ", value=get_color()), cursorRows)')
+Drawing.addCommand('gzc', 'set-color-input-selected', 'set_color(input("color: ", value=get_color()), sheet.selectedRows)')
+
 Drawing.addCommand('gc', 'set-default-color-input', 'vd.default_color=input("set default color: ", value=vd.default_color)')
 Drawing.addCommand('c', 'set-default-color', 'vd.default_color=list(itercursor())[-1].color')
-Drawing.addCommand('zc', 'set-color-input', 'set_color(input("color: ", value=vd.default_color), cursorRows)')
-Drawing.addCommand('gzc', 'set-color-input-selected', 'set_color(input("color: ", value=vd.default_color), sheet.selectedRows)')
 
 Drawing.addCommand('<', 'cycle-cursor-prev', 'cycle_color(cursorRows, -1)')
 Drawing.addCommand('>', 'cycle-cursor-next', 'cycle_color(cursorRows, 1)')
