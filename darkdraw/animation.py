@@ -9,7 +9,7 @@ class FramesSheet(Sheet):
     rowtype='frames'  # rowdef: { .type, .id, .duration_ms, .x, .y }
     columns = [
         ItemColumn('type', width=0),
-        ItemColumn('id'),
+        ItemColumn('id', setter=lambda col,row,val: col.sheet.source.source.relink_frame_id(row, val)),
         ItemColumn('duration_ms', type=int),
         ItemColumn('x', type=int),
         ItemColumn('y', type=int),
@@ -28,44 +28,64 @@ def nFrames(sheet):
 
 @DrawingSheet.api
 def new_between_frame(sheet, fidx1, fidx2):
+    'Insert and return a new empty frame between frames at *fidx1* and *fidx2*, with an unused id.'
     f1 = f2 = None
     if not sheet.frames:
-        name = '0'
+        base = '0'
     else:
         if 0 <= fidx1 < len(sheet.frames):
             f1 = sheet.frames[fidx1]
         if 0 <= fidx2 < len(sheet.frames):
             f2 = sheet.frames[fidx2]
         if f1 and f2:
-            name = str(f1.id)+'-'+str(f2.id)
+            base = str(f1.id)+'-'+str(f2.id)
         elif f1:
-            name = str(int(f1.id)+1)
+            try: base = str(int(f1.id)+1)
+            except ValueError: base = f'{f1.id}-post'
         elif f2:
-            name = str(int(f2.id)-1)
+            try: base = str(int(f2.id)-1)
+            except ValueError: base = f'{f2.id}-pre'
+
+    existing = {r.id for r in sheet.frames}
+    name = base
+    i = 2
+    while name in existing:
+        name = f'{base}-{i}'
+        i += 1
 
     newf = sheet.newRow()
     newf.type = 'frame'
     newf.id = name
     newf.duration_ms = 100
+    vd.clearCaches()
     if f1:
-        # insert frame just after the first frame in the actual rowset
         for i, r in enumerate(sheet.rows):
             if r is f1:
-                vd.clearCaches()
-                sheet.addRow(newf, index=i+1)
-                break
+                return sheet.addRow(newf, index=i+1)
+    return sheet.addRow(newf, index=0)
 
-        # copy all rows on frame1
-        from copy import copy
-        thisframerows = list(copy(r) for r in sheet.rows if f1.id in r.frame.split())
-        for r in thisframerows:
-            r.frame = newf.id
-            sheet.addRow(r)
-        return newf
-    else:
-        vd.clearCaches()
-        return sheet.addRow(newf, index=0)
-    vd.error('no existing frame ' + str(f1))
+
+@DrawingSheet.api
+def relink_frame_id(sheet, frow, newid):
+    'Before frame *frow* is renamed to *newid*: rename its other instances and its elements to match.'
+    oldid = frow.id
+    if frow.type != 'frame' or not oldid or oldid == newid:
+        return
+    n = 0
+    for r in sheet.rows:
+        if r is frow:
+            continue
+        if r.type == 'frame':
+            if r.id == oldid:
+                vd.addUndo(setattr, r, 'id', r.id)
+                r.id = newid
+        elif oldid in (r.frame or '').split():
+            vd.addUndo(setattr, r, 'frame', r.frame)
+            r.frame = ' '.join(newid if x == oldid else x for x in r.frame.split())
+            n += 1
+    sheet.setModified()
+    if n:
+        vd.status(f'renamed frame {oldid!r} to {newid!r} on {n} element(s)')
 
 
 @Drawing.property

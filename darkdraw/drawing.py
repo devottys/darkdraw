@@ -74,7 +74,7 @@ def _parse_tags(tags):
 class DrawingSheet(JsonSheet):
     rowtype='elements'  # rowdef: { .type, .x, .y, .text, .color, .group, .tags='', .frame, .id, .rows=[] }
     columns=[
-        ItemColumn('id', type=str),
+        ItemColumn('id', type=str, setter=lambda col,row,val: col.sheet.relink_frame_id(row, val)),
         ItemColumn('type'),
         ItemColumn('x', type=int),
         ItemColumn('y', type=int),

@@ -252,7 +252,12 @@ If an object or group has its 'frame' attribute set, it will only be drawn in fr
 - `Shift+F` (open-frames): open list of the Frames in this Drawing
 - `[` (prev-frame) and `]` (next-frame): go to previous or next frame
 - `g[` (first-frame) and `g]` (last-frame): go to first or last frame
-- `z[` (new-frame-before) and `z]` (new-frame-after): create a new frame right before or right after the current frame
+- `z[` (new-frame-before) and `z]` (new-frame-after): create a new empty frame right before or right after the current frame
+- `gz[` (duplicate-frame-before) and `gz]` (duplicate-frame-after): same, with a copy of the current frame's elements
+
+An element's 'frame' attribute can list several frame ids separated by spaces; it is drawn in each.  Several frame rows can share one id: they are instances of the same frame, each with its own duration.  Renaming a frame id (in the Frames sheet or the drawing's backing sheet) renames it on all instances and elements.
+
+Frame cleanup commands (by longname): `deduplicate-text` merges identical elements across frames, `deduplicate-frames` turns identical frames into instances of the first, `self-contain-frames` splits multi-frame elements into one copy per frame, and `prune-unused` deletes elements whose frames no longer exist.  See samples/frame_mgmt.ddw for a walkthrough.
 
 - `r` (reset-time): play all frames in animation
 
