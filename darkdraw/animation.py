@@ -71,6 +71,8 @@ def relink_frame_id(sheet, frow, newid):
     oldid = frow.id
     if frow.type != 'frame' or not oldid or oldid == newid:
         return
+    if any(f.id == newid for f in sheet.frames):
+        vd.warning(f'frame id {newid!r} already exists; {oldid!r} becomes another instance of it')
     n = 0
     for r in sheet.rows:
         if r is frow:
