@@ -1,6 +1,6 @@
+from visidata import vd, dispwidth
+
 from darkdraw import Drawing
-from visidata import vd
-from copy import copy
 
 # semigraphical characters with 4 reflections
 _UPPER_XY = '╭🭽🮠🮭🬀🬄🬔🬖🬥🬚🬆🬒🬕🬝▘▛🭈🭆🭂🭉🭃🭋🭅🭊🭁🭇🭄◢🮞🮟◣🭏🬼🭌🬿🭐🭀🭎🬾🭍🭑🬽▜▝🬬🬨🬡🬊🬩🬙🬢🬧🬉🬁🮬🮡🭾╮'
@@ -28,7 +28,7 @@ _VERT_MIRROR_MAP = {**{_UPPER_XY[i]: _LOWER_XY[i] for i in range(len(_UPPER_XY))
 def flip_horiz(sheet, box, rows):
     for r in rows:
         vd.addUndo(setattr, r, 'x', r.x)
-        r.x = box.x2+box.x1-r.x-2
+        r.x = box.x2+box.x1-r.x-1-(r.w or dispwidth(r.text or ''))
     sheet.source.setModified()
 
 

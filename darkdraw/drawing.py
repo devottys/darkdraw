@@ -290,8 +290,8 @@ class Drawing(TextCanvas):
 
     @drawcache_property
     def selectedBox(self):
-        x1, y1, x2, y2 = boundingBox(self.selectedRows)
-        return CharBox(None, x1, y1, x2-x1, y2-y1)
+        x1, y1, x2, y2 = boundingBox(self.selectedRows)  # x2 exclusive, y2 inclusive
+        return CharBox(None, x1, y1, x2-x1, y2-y1+1)
 
     def elements(self, frames=None):
         'Return elements in *frames*.  If *frames* is None, then base image only.  Otherwise, *frames* must be a list of frame rows (like from .currentFrame or .frames).'
